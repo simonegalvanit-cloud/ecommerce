@@ -127,6 +127,8 @@ export interface SpecColor {
   label: string
   hex: string
   ref?: string
+  /** Product photo for this specific color variant */
+  image?: string
 }
 
 export interface FoilColor {
