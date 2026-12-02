@@ -625,18 +625,23 @@ export default function ConfigurePage() {
               boxShadow: '0 4px 28px rgba(0,0,0,0.07)',
             }}>
               {/* Product image / bag preview */}
-              <div style={{ background: spec.image ? '#f9f6f2' : 'var(--surface)', borderBottom: '1px solid var(--border)', padding: spec.image ? 0 : '4px 0 0', height: spec.image ? 220 : undefined, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                {spec.image ? (
-                  <img src={spec.image} alt={spec.name} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                ) : (
-                  <BagPreview
-                    colorHex={selectedColor?.hex ?? '#E8DDD0'}
-                    hasPrint={showPrint}
-                    placement={placement}
-                    size="lg"
-                  />
-                )}
-              </div>
+              {(() => {
+                const previewImg = selectedColor?.image ?? spec.image
+                return (
+                  <div style={{ background: previewImg ? '#f9f6f2' : 'var(--surface)', borderBottom: '1px solid var(--border)', padding: previewImg ? 0 : '4px 0 0', height: previewImg ? 220 : undefined, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    {previewImg ? (
+                      <img src={previewImg} alt={selectedColor?.label ?? spec.name} style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '12px', boxSizing: 'border-box', display: 'block', transition: 'opacity .2s' }} />
+                    ) : (
+                      <BagPreview
+                        colorHex={selectedColor?.hex ?? '#E8DDD0'}
+                        hasPrint={showPrint}
+                        placement={placement}
+                        size="lg"
+                      />
+                    )}
+                  </div>
+                )
+              })()}
 
               {/* Price section */}
               <div style={{ padding: '22px 22px 0' }}>

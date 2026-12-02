@@ -355,7 +355,7 @@ export default function StorefrontPage() {
                         <img
                           src={productImage}
                           alt={p.name}
-                          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                          style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '12px', display: 'block', boxSizing: 'border-box' }}
                         />
                       ) : (
                         <svg width="72" height="72" fill="none" stroke={iconColor} strokeWidth="1" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
