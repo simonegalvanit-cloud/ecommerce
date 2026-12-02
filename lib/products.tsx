@@ -144,6 +144,8 @@ export interface ProductSpec {
   foilColors: FoilColor[]
   /** If set, only these print modes are offered. Default: all three. */
   printModes?: ('none' | 'digital' | 'hot-foil')[]
+  /** Path relative to /public, e.g. '/products/maniglia-piatta.png' */
+  image?: string
 }
 
 export const PRODUCT_SPECS: ProductSpec[] = [
@@ -922,6 +924,7 @@ export const PRODUCT_SPECS: ProductSpec[] = [
     productKey: 'neutro-maniglia-piatta',
     name: 'Shopper Maniglia Piatta',
     subtitle: 'Carta avana, bianca e sealing avana',
+    image: '/products/maniglia-piatta-senza-stampa.png',
     sizes: [
       { format: '18+8×24',  weightGr: 80,  moq: 250 },
       { format: '22+10×29', weightGr: 80,  moq: 250 },

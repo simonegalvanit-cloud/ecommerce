@@ -624,14 +624,18 @@ export default function ConfigurePage() {
               borderRadius: 20, overflow: 'hidden',
               boxShadow: '0 4px 28px rgba(0,0,0,0.07)',
             }}>
-              {/* Bag preview */}
-              <div style={{ background: 'var(--surface)', borderBottom: '1px solid var(--border)', padding: '4px 0 0' }}>
-                <BagPreview
-                  colorHex={selectedColor?.hex ?? '#E8DDD0'}
-                  hasPrint={showPrint}
-                  placement={placement}
-                  size="lg"
-                />
+              {/* Product image / bag preview */}
+              <div style={{ background: spec.image ? '#f9f6f2' : 'var(--surface)', borderBottom: '1px solid var(--border)', padding: spec.image ? 0 : '4px 0 0', height: spec.image ? 220 : undefined, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                {spec.image ? (
+                  <img src={spec.image} alt={spec.name} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                ) : (
+                  <BagPreview
+                    colorHex={selectedColor?.hex ?? '#E8DDD0'}
+                    hasPrint={showPrint}
+                    placement={placement}
+                    size="lg"
+                  />
+                )}
               </div>
 
               {/* Price section */}
