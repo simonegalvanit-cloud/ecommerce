@@ -192,6 +192,10 @@ export default function ConfigurePage() {
     if (selectedSize) {
       setQty(selectedSize.moq)
       setQtyInput(String(selectedSize.moq))
+      // reset color if it's no longer available for this size
+      if (selectedSize.availableColors && colorKey && !selectedSize.availableColors.includes(colorKey)) {
+        setColorKey(null)
+      }
     }
   }, [sizeIdx])
   useEffect(() => {
@@ -319,7 +323,9 @@ export default function ConfigurePage() {
             {/* 2. COLOR */}
             <SLabel n={2} label="Colore carta" done={!!colorKey} />
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              {spec.colors.map((c: SpecColor) => {
+              {spec.colors.filter((c: SpecColor) =>
+                !selectedSize?.availableColors || selectedSize.availableColors.includes(c.key)
+              ).map((c: SpecColor) => {
                 const on = colorKey === c.key
                 const isWhite = c.hex === '#FFFFFF' || c.hex === '#F2F2F2'
                 return (
@@ -357,7 +363,7 @@ export default function ConfigurePage() {
                   icon: <svg width="17" height="17" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg> },
                 { key: 'hot-foil' as PrintType, label: 'Stampa a Caldo', sub: `Foil metallizzato · Setup €${HOT_FOIL_SETUP}`, info: 'hot-foil' as const,
                   icon: <svg width="17" height="17" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> },
-              ]).map(opt => {
+              ].filter(opt => !spec?.printModes || spec.printModes.includes(opt.key))).map(opt => {
                 const on = printType === opt.key
                 return (
                   <button key={opt.key} onClick={() => setPrintType(opt.key)} style={{
@@ -618,14 +624,18 @@ export default function ConfigurePage() {
               borderRadius: 20, overflow: 'hidden',
               boxShadow: '0 4px 28px rgba(0,0,0,0.07)',
             }}>
-              {/* Bag preview */}
-              <div style={{ background: 'var(--surface)', borderBottom: '1px solid var(--border)', padding: '4px 0 0' }}>
-                <BagPreview
-                  colorHex={selectedColor?.hex ?? '#E8DDD0'}
-                  hasPrint={showPrint}
-                  placement={placement}
-                  size="lg"
-                />
+              {/* Product image / bag preview */}
+              <div style={{ background: spec.image ? '#f9f6f2' : 'var(--surface)', borderBottom: '1px solid var(--border)', padding: spec.image ? 0 : '4px 0 0', height: spec.image ? 220 : undefined, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                {spec.image ? (
+                  <img src={spec.image} alt={spec.name} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                ) : (
+                  <BagPreview
+                    colorHex={selectedColor?.hex ?? '#E8DDD0'}
+                    hasPrint={showPrint}
+                    placement={placement}
+                    size="lg"
+                  />
+                )}
               </div>
 
               {/* Price section */}
@@ -722,6 +732,23 @@ export default function ConfigurePage() {
       <style>{`
         @media (max-width: 760px) {
           .cfg-two-col { grid-template-columns: 1fr !important; }
+          /* Reorder: price panel goes below config on mobile */
+          .cfg-two-col > div:last-child { order: 2; }
+          .cfg-two-col > div:first-child { order: 1; }
+        }
+        @media (max-width: 640px) {
+          /* Compact breadcrumb */
+          .cfg-breadcrumb-wrap { padding: 14px 0 20px !important; font-size: 12px !important; }
+          /* Compact title */
+          .cfg-title-h1 { font-size: 22px !important; }
+          /* Sticky price panel: not sticky in single col */
+          .cfg-price-panel { position: static !important; }
+          /* Size grid: 2 columns */
+          .cfg-size-grid { grid-template-columns: 1fr 1fr !important; }
+          /* Reduce foil button size */
+          .cfg-foil-btn { width: 58px !important; }
+          /* Quantity: larger touch targets */
+          .cfg-qty-btn { width: 48px !important; height: 48px !important; font-size: 20px !important; }
         }
         @keyframes snap-in {
           from { opacity: 0; transform: translateY(-4px); }

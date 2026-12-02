@@ -127,6 +127,23 @@ export default function StorefrontPage() {
     <>
       {/* ── Scroll-reveal styles ── */}
       <style>{scrollRevealCSS}</style>
+      <style>{`
+        /* Catalog responsive */
+        @media (max-width: 640px) {
+          .catalog-main-hero button { height: 130px !important; }
+          .catalog-pgrid { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+          .catalog-pgrid > div > div:first-child { height: 140px !important; }
+        }
+        @media (max-width: 380px) {
+          .catalog-main-hero { grid-template-columns: 1fr !important; }
+          .catalog-main-hero button { height: 110px !important; }
+          .catalog-pgrid { grid-template-columns: 1fr !important; }
+        }
+        /* Hero search bar mobile */
+        @media (max-width: 480px) {
+          .hero-search-btn { padding: 9px 14px !important; font-size: 13px !important; }
+        }
+      `}</style>
 
       <NavWrapper activeLink="home" />
 
@@ -190,7 +207,7 @@ export default function StorefrontPage() {
         </div>
 
         {/* ── Category selector: two image cards ── */}
-        <div className="scroll-reveal" style={{
+        <div className="scroll-reveal catalog-main-hero" style={{
           display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 36,
         }}>
           {MAIN_CATS.map(mc => {
@@ -311,9 +328,11 @@ export default function StorefrontPage() {
             : 'linear-gradient(140deg,#faf0e6 0%,#f0e0cc 100%)'
           const iconColor = isBox ? 'rgba(80,105,145,0.18)' : 'rgba(160,95,30,0.18)'
           return (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(240px,1fr))', gap: 18 }}>
+            <div className="catalog-pgrid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(240px,1fr))', gap: 18 }}>
               {items.map((p, pi) => {
-                const hasSpec = PRODUCT_SPECS.some(s => s.productKey === p.key)
+                const spec = PRODUCT_SPECS.find(s => s.productKey === p.key)
+                const hasSpec = !!spec
+                const productImage = spec?.image
                 const subLabel = (activeMain === 'shopper' ? SHOPPER_SUBCATS : SCATOLE_SUBCATS)
                   .find(s => s.key === p.subCat)?.label ?? ''
                 return (
@@ -331,14 +350,22 @@ export default function StorefrontPage() {
                     onMouseLeave={e => { const el = e.currentTarget as HTMLElement; el.style.boxShadow = ''; el.style.transform = '' }}
                   >
                     {/* Image / placeholder */}
-                    <div style={{ height: 196, background: placeholderBg, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                      <svg width="72" height="72" fill="none" stroke={iconColor} strokeWidth="1" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
-                        {isBox ? (
-                          <><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></>
-                        ) : (
-                          <><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></>
-                        )}
-                      </svg>
+                    <div style={{ height: 196, background: productImage ? '#f9f6f2' : placeholderBg, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, overflow: 'hidden' }}>
+                      {productImage ? (
+                        <img
+                          src={productImage}
+                          alt={p.name}
+                          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                        />
+                      ) : (
+                        <svg width="72" height="72" fill="none" stroke={iconColor} strokeWidth="1" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
+                          {isBox ? (
+                            <><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></>
+                          ) : (
+                            <><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></>
+                          )}
+                        </svg>
+                      )}
                       {/* Subcategory chip on image */}
                       {activeSub === null && (
                         <div style={{
